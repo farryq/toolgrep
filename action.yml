@@ -1,0 +1,42 @@
+name: "toolgrep — MCP & A2A Tool Search"
+description: "Search and assert MCP tools/list or A2A agent.json entries by keyword, param, or safety annotations in CI."
+author: "farryq"
+branding:
+  icon: "search"
+  color: "blue"
+
+inputs:
+  file:
+    description: "Path to MCP tools/list or A2A agent.json file"
+    required: true
+  query:
+    description: "Search keyword"
+    required: false
+    default: ""
+  read-only:
+    description: "Match only read-only tools (true/false)"
+    required: false
+    default: "false"
+  destructive:
+    description: "Match only destructive tools (true/false)"
+    required: false
+    default: "false"
+
+runs:
+  using: "composite"
+  steps:
+    - name: Search tools
+      shell: bash
+      run: |
+        ARGS=("${{ inputs.file }}")
+        if [ -n "${{ inputs.query }}" ]; then
+          ARGS+=(--query "${{ inputs.query }}")
+        fi
+        if [ "${{ inputs.read-only }}" = "true" ]; then
+          ARGS+=(--read-only)
+        fi
+        if [ "${{ inputs.destructive }}" = "true" ]; then
+          ARGS+=(--destructive)
+        fi
+        npx -y @farryq/toolgrep "${ARGS[@]}" --format markdown >> "$GITHUB_STEP_SUMMARY" || true
+        npx -y @farryq/toolgrep "${ARGS[@]}"
